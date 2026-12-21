@@ -184,6 +184,48 @@ public class CliTests
         Assert.Contains("Nothing to save", empty.Error);
     }
 
+    [Theory]
+    [InlineData("render", "--help")]
+    [InlineData("search", "angular", "-h")]
+    public async Task Help_after_a_command_prints_usage_without_opening_the_library(params string[] args)
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "prompuff-cli-tests", Guid.NewGuid().ToString("N"));
+        var paths = new AppDataPathProvider(new PlatformEnvironment(
+            PlatformEnvironment.Current.Platform,
+            PlatformEnvironment.Current.HomeDirectory,
+            name => name == AppDataPathProvider.OverrideVariable ? folder : null));
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+
+        try
+        {
+            var exit = await CliApp.RunAsync(args, TextReader.Null, output, error, paths);
+
+            Assert.Equal(CliApp.Ok, exit);
+            Assert.Equal(CliApp.Usage.ReplaceLineEndings("\n"), output.ToString());
+            Assert.Empty(error.ToString());
+            Assert.False(Directory.Exists(folder));
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Help_like_words_can_still_be_prompt_titles()
+    {
+        await using var cli = await CliHarness.CreateAsync(samples: false);
+        Assert.Equal(CliApp.Ok, (await cli.RunWithInputAsync("Body for help", "quick-save", "--title", "--help")).Exit);
+
+        var (exit, output, error) = await cli.RunAsync("get", "--", "--help");
+
+        Assert.Equal(CliApp.Ok, exit);
+        Assert.Equal("Body for help", output.TrimEnd('\n'));
+        Assert.Empty(error);
+    }
+
     [Fact]
     public async Task Usage_mistakes_explain_themselves()
     {
