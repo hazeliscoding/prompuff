@@ -12,7 +12,7 @@ namespace Prompuff.Cli;
 /// <summary>The words after the command: options and the rest, in order.</summary>
 internal sealed class CommandLine
 {
-    private static readonly HashSet<string> Flags = ["--json", "--favorites"];
+    private static readonly HashSet<string> Flags = ["--json", "--favorites", "--help"];
     private static readonly Dictionary<string, string> Valued = new()
     {
         ["--var"] = "--var",
@@ -52,9 +52,9 @@ internal sealed class CommandLine
             var (name, inline) = arg.StartsWith("--", StringComparison.Ordinal) && arg.IndexOf('=') is > 2 and var equals
                 ? (arg[..equals], arg[(equals + 1)..])
                 : (arg, null);
-            if (Flags.Contains(name) && inline is null)
+            if ((Flags.Contains(name) || name == "-h") && inline is null)
             {
-                line._flags.Add(name);
+                line._flags.Add(name == "-h" ? "--help" : name);
             }
             else if (Valued.TryGetValue(name, out var option))
             {
@@ -116,6 +116,7 @@ internal static class CliApp
         Options:
           --json       Print JSON instead of text
           --limit N    Show at most N prompts (search shows 20 unless you say)
+          -h, --help   Print the usage
           --version    Print the version
 
         A <prompt> is its title, a few words that only it matches, or its ID.
@@ -155,6 +156,12 @@ internal static class CliApp
         {
             error.WriteLine(problem);
             return Failed;
+        }
+
+        if (line.Has("--help"))
+        {
+            output.Write(Usage.ReplaceLineEndings("\n"));
+            return Ok;
         }
 
         try

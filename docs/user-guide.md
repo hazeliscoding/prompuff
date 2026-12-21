@@ -204,7 +204,7 @@ prompuff render "Angular Upgrade Planner" --var repo_name=acme --var target_vers
 git diff | prompuff quick-save --title "Review this diff" --tag review
 ```
 
-Name a prompt by its title, a few words only it matches, or its ID. `render` leaves unfilled variables as `{{tokens}}` and lists them on stderr. Add `--json` for scripts: the commands, options, exit codes and JSON fields stay the same in every later version, which can only add more. Run `prompuff help` for the rest. The app picks up changes within two seconds.
+Name a prompt by its title, a few words only it matches, or its ID. `render` leaves unfilled variables as `{{tokens}}` and lists them on stderr. Add `--json` for scripts: the commands, options, exit codes and JSON fields stay the same in every later version, which can only add more. Run `prompuff help` or add `--help` (or `-h`) after a command, as in `prompuff render --help`, to see the usage. The app picks up changes within two seconds.
 
 **MCP** lets AI tools such as Claude Code, Claude Desktop, GitHub Copilot CLI and Codex use your library. They can search, read and render your prompts, and use your favorites as prompts with their variables as arguments, such as slash commands in Claude Code. They can't change or delete anything.
 
